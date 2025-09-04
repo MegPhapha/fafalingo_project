@@ -61,7 +61,12 @@ output "project_name" {
 
 output "upload_sample_command" {
   description = "AWS CLI command to upload a sample translation request"
-  value       = "aws s3 cp sample_request.json s3://${aws_s3_bucket.request_bucket.bucket}/sample_request.json"
+  value       = "aws s3 cp sample_simple_translation.json s3://${aws_s3_bucket.request_bucket.bucket}/requests/sample_simple_translation.json"
+}
+
+output "upload_advanced_sample_command" {
+  description = "AWS CLI command to upload an advanced sample translation request"
+  value       = "aws s3 cp sample_advanced_translation.json s3://${aws_s3_bucket.request_bucket.bucket}/requests/sample_advanced_translation.json"
 }
 
 output "list_results_command" {

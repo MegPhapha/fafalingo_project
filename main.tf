@@ -212,22 +212,36 @@ resource "aws_iam_role_policy" "lambda_translation_policy" {
         ]
       },
       {
-        Sid    = "S3ReadRequestBucket"
+        Sid    = "S3AccessRequestBucket"
         Effect = "Allow"
         Action = [
           "s3:GetObject",
-          "s3:GetObjectVersion"
+          "s3:GetObjectVersion",
+          "s3:PutObject",
+          "s3:PutObjectAcl",
+          "s3:ListBucket",
+          "s3:GetBucketLocation"
         ]
-        Resource = "${aws_s3_bucket.request_bucket.arn}/*"
+        Resource = [
+          "${aws_s3_bucket.request_bucket.arn}",
+          "${aws_s3_bucket.request_bucket.arn}/*"
+        ]
       },
       {
-        Sid    = "S3WriteResponseBucket"
+        Sid    = "S3AccessResponseBucket"
         Effect = "Allow"
         Action = [
+          "s3:GetObject",
+          "s3:GetObjectVersion",
           "s3:PutObject",
-          "s3:PutObjectAcl"
+          "s3:PutObjectAcl",
+          "s3:ListBucket",
+          "s3:GetBucketLocation"
         ]
-        Resource = "${aws_s3_bucket.response_bucket.arn}/*"
+        Resource = [
+          "${aws_s3_bucket.response_bucket.arn}",
+          "${aws_s3_bucket.response_bucket.arn}/*"
+        ]
       },
       {
         Sid    = "AWSTranslateAccess"
@@ -235,7 +249,8 @@ resource "aws_iam_role_policy" "lambda_translation_policy" {
         Action = [
           "translate:TranslateText",
           "translate:DescribeTextTranslationJob",
-          "translate:ListTextTranslationJobs"
+          "translate:ListTextTranslationJobs",
+          "translate:ListLanguages"
         ]
         Resource = "*"
       }
@@ -291,6 +306,7 @@ resource "aws_lambda_function" "translation_processor" {
 
   environment {
     variables = {
+      REQUEST_BUCKET  = aws_s3_bucket.request_bucket.bucket
       RESPONSE_BUCKET = aws_s3_bucket.response_bucket.bucket
       LOG_LEVEL      = var.environment == "prod" ? "INFO" : "DEBUG"
       ENVIRONMENT    = var.environment

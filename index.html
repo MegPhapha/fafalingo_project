@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FafaLingo - AI Translation Service</title>
+    <title>FafaLingo - S3 Event Processing</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
         
@@ -129,12 +129,12 @@
             letter-spacing: 0.5px;
         }
 
-        .main-card {
+        .api-config {
             background: rgba(255, 255, 255, 0.1);
             backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: 24px;
-            padding: 50px;
+            padding: 40px;
             margin-bottom: 40px;
             box-shadow: 
                 0 8px 32px rgba(0, 0, 0, 0.3),
@@ -144,7 +144,7 @@
             overflow: hidden;
         }
 
-        .main-card::before {
+        .api-config::before {
             content: '';
             position: absolute;
             top: 0;
@@ -154,273 +154,215 @@
             background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
         }
 
-        .form-group {
-            margin-bottom: 35px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 12px;
-            font-weight: 600;
-            color: rgba(255, 255, 255, 0.9);
-            font-size: 1.1rem;
-        }
-
-        .language-selector {
-            display: flex;
-            gap: 20px;
-            margin-bottom: 30px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
-        select {
-            flex: 1;
-            min-width: 220px;
-            padding: 16px 20px;
+        .api-input {
+            width: 100%;
+            padding: 18px 24px;
             background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: 16px;
             font-size: 16px;
             color: white;
             transition: all 0.3s ease;
-            cursor: pointer;
+            margin-bottom: 12px;
         }
 
-        select:focus {
+        .api-input:focus {
             outline: none;
-            border-color: rgba(102, 126, 234, 0.8);
+            border-color: rgba(102, 126, 234, 0.6);
             background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
             transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
         }
 
-        select option {
-            background: #1a202c;
-            color: white;
-        }
-
-        .swap-btn {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-            border: none;
-            border-radius: 16px;
-            width: 56px;
-            height: 56px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
-        }
-
-        .swap-btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(45deg, rgba(255, 255, 255, 0.1), transparent);
-            transition: transform 0.3s ease;
-            transform: translateX(-100%);
-        }
-
-        .swap-btn:hover {
-            transform: scale(1.1) rotate(180deg);
-            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
-        }
-
-        .swap-btn:hover::before {
-            transform: translateX(100%);
-        }
-
-        textarea {
-            width: 100%;
-            min-height: 140px;
-            padding: 20px;
-            background: rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 16px;
-            font-size: 16px;
-            resize: vertical;
-            font-family: inherit;
-            color: white;
-            transition: all 0.3s ease;
-        }
-
-        textarea::placeholder {
+        .api-input::placeholder {
             color: rgba(255, 255, 255, 0.5);
         }
 
-        textarea:focus {
-            outline: none;
-            border-color: rgba(102, 126, 234, 0.8);
-            background: rgba(255, 255, 255, 0.12);
-            transform: translateY(-2px);
-            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.2);
+        .api-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
         }
 
-        .translate-btn {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
-            background-size: 200% 200%;
+        .test-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
             color: white;
             border: none;
-            padding: 20px 40px;
-            border-radius: 16px;
-            font-size: 18px;
-            font-weight: 600;
+            padding: 16px 28px;
+            border-radius: 12px;
             cursor: pointer;
-            width: 100%;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
-            animation: gradientShift 3s ease infinite;
-            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
         }
 
-        @keyframes gradientShift {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+        .test-btn:hover {
+            background: linear-gradient(135deg, #059669, #047857);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(16, 185, 129, 0.4);
         }
 
-        .translate-btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(45deg, rgba(255, 255, 255, 0.1), transparent, rgba(255, 255, 255, 0.1));
-            transform: translateX(-100%);
-            transition: transform 0.6s ease;
-        }
-
-        .translate-btn:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 20px 50px rgba(102, 126, 234, 0.6);
-        }
-
-        .translate-btn:hover::before {
-            transform: translateX(100%);
-        }
-
-        .translate-btn:disabled {
+        .test-btn:disabled {
             opacity: 0.7;
             cursor: not-allowed;
             transform: none;
         }
 
-        .loading {
-            display: none;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
+        .s3-section {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            padding: 40px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            animation: slideInUp 1s ease-out 0.6s both;
         }
 
-        .spinner {
-            width: 24px;
-            height: 24px;
-            border: 3px solid rgba(255, 255, 255, 0.3);
-            border-top: 3px solid white;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
+        .s3-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
         }
 
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+        .s3-section:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
         }
 
-        .result-section {
-            display: none;
-            animation: fadeInUp 0.6s ease;
+        .s3-section:hover::before {
+            transform: scaleX(1);
         }
 
-        .translation-result {
+        .s3-section h3 {
+            color: white;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .tab-container {
+            display: flex;
+            margin-bottom: 30px;
             background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(15px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
-            padding: 30px;
-            margin-top: 30px;
+            border-radius: 12px;
+            padding: 4px;
         }
 
-        .translation-item {
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.7);
+            border: none;
+            padding: 16px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .s3-textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 24px;
             background: rgba(255, 255, 255, 0.08);
             backdrop-filter: blur(10px);
-            border-radius: 16px;
-            padding: 24px;
-            margin-bottom: 20px;
-            border-left: 4px solid #667eea;
-            transition: all 0.3s ease;
-            animation: slideInRight 0.6s ease;
-        }
-
-        .translation-item:hover {
-            background: rgba(255, 255, 255, 0.12);
-            transform: translateX(8px);
-        }
-
-        .original-text {
-            color: rgba(255, 255, 255, 0.7);
-            margin-bottom: 12px;
-            font-style: italic;
-            font-size: 0.95em;
-        }
-
-        .translated-text {
-            color: white;
-            font-weight: 500;
-            font-size: 1.1em;
-            line-height: 1.6;
-        }
-
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 25px;
-            margin-top: 40px;
-        }
-
-        .stat-card {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 20px;
-            padding: 30px;
-            text-align: center;
+            border-radius: 16px;
+            font-size: 14px;
+            resize: vertical;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            color: white;
             transition: all 0.3s ease;
-            animation: fadeInUp 0.8s ease;
+            margin-bottom: 20px;
+            line-height: 1.5;
         }
 
-        .stat-card:hover {
-            background: rgba(255, 255, 255, 0.15);
-            transform: translateY(-8px);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        .s3-textarea:focus {
+            outline: none;
+            border-color: rgba(102, 126, 234, 0.8);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
         }
 
-        .stat-number {
-            font-size: 2.5rem;
-            font-weight: 800;
-            background: linear-gradient(135deg, #667eea, #f093fb);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 8px;
+        .s3-textarea::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+            font-family: inherit;
         }
 
-        .stat-label {
-            color: rgba(255, 255, 255, 0.8);
-            font-size: 1rem;
-            font-weight: 500;
+        .s3-btn {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 12px;
+            margin-bottom: 12px;
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);
+        }
+
+        .s3-btn:hover {
+            background: linear-gradient(135deg, #d97706, #b45309);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(245, 158, 11, 0.5);
+        }
+
+        .s3-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .file-upload-container {
+            position: relative;
+        }
+
+        .file-upload-container input[type="file"] {
+            width: 100%;
+            padding: 24px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .file-upload-container input[type="file"]:hover {
+            border-color: rgba(102, 126, 234, 0.6);
+            background: rgba(255, 255, 255, 0.12);
         }
 
         .error {
@@ -440,114 +382,53 @@
             75% { transform: translateX(5px); }
         }
 
-        .features {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 30px;
-            margin-top: 60px;
+        .result-section {
+            display: none;
+            animation: fadeInUp 0.6s ease;
+            margin-top: 30px;
         }
 
-        .feature-card {
-            background: rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 24px;
-            padding: 35px;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .feature-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 2px;
-            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
-            transform: scaleX(0);
-            transition: transform 0.3s ease;
-        }
-
-        .feature-card:hover {
-            background: rgba(255, 255, 255, 0.12);
-            transform: translateY(-10px);
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
-        }
-
-        .feature-card:hover::before {
-            transform: scaleX(1);
-        }
-
-        .feature-icon {
-            font-size: 3rem;
-            margin-bottom: 20px;
-            filter: drop-shadow(0 0 10px rgba(102, 126, 234, 0.5));
-        }
-
-        .feature-title {
-            font-size: 1.4rem;
-            font-weight: 700;
-            margin-bottom: 15px;
-            color: white;
-        }
-
-        .feature-desc {
-            color: rgba(255, 255, 255, 0.8);
-            line-height: 1.7;
-            font-size: 1rem;
-        }
-
-        .api-config {
+        .translation-result {
             background: rgba(255, 255, 255, 0.05);
             backdrop-filter: blur(15px);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 18px;
-            padding: 25px;
-            margin-bottom: 30px;
+            border-radius: 20px;
+            padding: 30px;
         }
 
-        .api-input {
-            width: 100%;
-            padding: 14px 18px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 12px;
-            font-size: 14px;
-            color: white;
+        .translation-item {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
             transition: all 0.3s ease;
+            animation: slideInRight 0.6s ease;
         }
 
-        .api-input:focus {
-            outline: none;
-            border-color: rgba(102, 126, 234, 0.6);
-            background: rgba(255, 255, 255, 0.15);
-            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        .translation-item:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateX(8px);
         }
 
-        .api-input::placeholder {
-            color: rgba(255, 255, 255, 0.5);
-        }
-
-        .copy-btn {
+        .copy-result-btn {
             background: linear-gradient(135deg, #10b981, #059669);
             color: white;
             border: none;
-            padding: 12px 20px;
-            border-radius: 10px;
+            padding: 8px 16px;
+            border-radius: 8px;
             cursor: pointer;
-            font-size: 14px;
+            font-size: 12px;
             font-weight: 500;
-            margin-left: 15px;
             transition: all 0.3s ease;
             box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
         }
 
-        .copy-btn:hover {
+        .copy-result-btn:hover {
             background: linear-gradient(135deg, #059669, #047857);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
         }
 
         /* Animations */
@@ -601,45 +482,32 @@
                 padding: 15px;
             }
             
-            .main-card {
-                padding: 30px 20px;
+            .api-config, .s3-section {
+                padding: 25px 20px;
                 margin: 15px 0;
             }
             
             .logo {
                 font-size: 3rem;
             }
-            
-            .language-selector {
+
+            .tab-container {
+                flex-direction: column;
+            }
+
+            .tab-btn {
+                margin-bottom: 4px;
+            }
+
+            .api-actions {
                 flex-direction: column;
                 align-items: stretch;
-            }
-            
-            .swap-btn {
-                align-self: center;
-                margin: 15px 0;
-                transform: rotate(90deg);
-            }
-
-            .features {
-                grid-template-columns: 1fr;
-            }
-
-            .stats {
-                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            }
-        }
-
-        /* Dark mode enhancements */
-        @media (prefers-color-scheme: dark) {
-            select option {
-                background: #0f0f23;
             }
         }
 
         /* High contrast mode support */
         @media (prefers-contrast: high) {
-            .main-card, .feature-card, .stat-card {
+            .api-config, .s3-section, .translation-item {
                 border-width: 2px;
             }
         }
@@ -666,158 +534,121 @@
     <div class="container">
         <header>
             <div class="logo">🌐 FafaLingo</div>
-            <div class="tagline">Bringing languages together, one cloud at a time</div>
+            <div class="tagline">S3 Event Processing Interface</div>
         </header>
 
-        <div class="main-card">
-            <div class="api-config">
-                <label for="apiUrl">API Endpoint URL:</label>
-                <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
-                    <input type="url" id="apiUrl" class="api-input" 
-                           placeholder="https://your-api-gateway-url.amazonaws.com/prod"
-                           value="https://your-api-gateway-url.amazonaws.com/prod"
-                           style="flex: 1; min-width: 300px;">
-                    <button class="copy-btn" onclick="testConnection()">Test Connection</button>
-                </div>
-                <small style="color: rgba(255, 255, 255, 0.7); margin-top: 10px; display: block;">
+        <div class="api-config">
+            <label for="apiUrl" style="display: block; margin-bottom: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.9); font-size: 1.1rem;">
+                API Endpoint URL:
+            </label>
+            <input type="url" id="apiUrl" class="api-input" 
+                   placeholder="https://your-api-gateway-url.amazonaws.com/prod"
+                   value="https://your-api-gateway-url.amazonaws.com/prod">
+            
+            <div class="api-actions">
+                <button class="test-btn" onclick="testConnection()">Test Connection</button>
+                <small style="color: rgba(255, 255, 255, 0.7); flex: 1;">
                     Enter your FafaLingo API Gateway URL to get started
                 </small>
             </div>
-
-            <form id="translationForm">
-                <div class="form-group">
-                    <label>Translation Languages</label>
-                    <div class="language-selector">
-                        <select id="sourceLanguage" required>
-                            <option value="">Select source language</option>
-                            <option value="en">🇺🇸 English</option>
-                            <option value="es">🇪🇸 Spanish</option>
-                            <option value="fr">🇫🇷 French</option>
-                            <option value="de">🇩🇪 German</option>
-                            <option value="it">🇮🇹 Italian</option>
-                            <option value="pt">🇵🇹 Portuguese</option>
-                            <option value="ru">🇷🇺 Russian</option>
-                            <option value="ja">🇯🇵 Japanese</option>
-                            <option value="ko">🇰🇷 Korean</option>
-                            <option value="zh">🇨🇳 Chinese (Simplified)</option>
-                            <option value="ar">🇸🇦 Arabic</option>
-                            <option value="hi">🇮🇳 Hindi</option>
-                        </select>
-                        
-                        <button type="button" class="swap-btn" onclick="swapLanguages()" title="Swap Languages">
-                            ⇄
-                        </button>
-                        
-                        <select id="targetLanguage" required>
-                            <option value="">Select target language</option>
-                            <option value="en">🇺🇸 English</option>
-                            <option value="es">🇪🇸 Spanish</option>
-                            <option value="fr">🇫🇷 French</option>
-                            <option value="de">🇩🇪 German</option>
-                            <option value="it">🇮🇹 Italian</option>
-                            <option value="pt">🇵🇹 Portuguese</option>
-                            <option value="ru">🇷🇺 Russian</option>
-                            <option value="ja">🇯🇵 Japanese</option>
-                            <option value="ko">🇰🇷 Korean</option>
-                            <option value="zh">🇨🇳 Chinese (Simplified)</option>
-                            <option value="ar">🇸🇦 Arabic</option>
-                            <option value="hi">🇮🇳 Hindi</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="textToTranslate">Text to Translate</label>
-                    <textarea id="textToTranslate" 
-                              placeholder="Enter your text here... You can enter multiple lines and they will be translated separately."
-                              required></textarea>
-                    <small style="color: rgba(255, 255, 255, 0.7); margin-top: 8px; display: block;">
-                        <span id="charCount">0</span> characters • Separate multiple texts with new lines
-                    </small>
-                </div>
-
-                <button type="submit" class="translate-btn" id="translateBtn">
-                    <span class="btn-text">🚀 Translate Text</span>
-                    <span class="loading">
-                        <div class="spinner"></div>
-                        Translating...
-                    </span>
-                </button>
-            </form>
-
-            <div id="resultSection" class="result-section">
-                <h3 style="margin-bottom: 25px; color: white; font-weight: 700; font-size: 1.5rem;">Translation Results</h3>
-                <div id="translationResults" class="translation-result"></div>
-            </div>
-
-            <div id="errorSection" style="display: none;"></div>
         </div>
 
-        <div class="stats" id="statsSection" style="display: none;">
-            <div class="stat-card">
-                <div class="stat-number" id="totalTranslations">0</div>
-                <div class="stat-label">Total Translations</div>
+        <div class="s3-section">
+            <h3>📁 S3 Event Processing</h3>
+            <p style="color: rgba(255, 255, 255, 0.8); margin-bottom: 30px; line-height: 1.6;">
+                Process translation requests like S3 events with flexible formats - either by providing JSON content directly or referencing S3 bucket files. 
+                <br><strong>🎯 New:</strong> Support for mixed-language arrays where each text can have different source/target languages!
+            </p>
+
+            <div class="tab-container">
+                <button class="tab-btn active" onclick="switchS3Tab('direct')">Direct Content</button>
+                <button class="tab-btn" onclick="switchS3Tab('upload')">Upload File</button>
             </div>
-            <div class="stat-card">
-                <div class="stat-number" id="successRate">0%</div>
-                <div class="stat-label">Success Rate</div>
+
+            <!-- Direct Content Tab -->
+            <div id="directTab" class="tab-content">
+                <form id="s3DirectForm">
+                    <textarea id="s3DirectContent" class="s3-textarea" 
+                              placeholder='Enter JSON translation request (2 formats supported):
+
+FORMAT 1 - Simple (same language for all texts):
+{
+  "texts": ["Hello, world!", "How are you?"],
+  "source_language": "en",
+  "target_language": "es"
+}
+
+FORMAT 2 - Advanced (different languages per item):
+{
+  "texts": [
+    {"text": "Hello!", "source_language": "en", "target_language": "es"},
+    {"text": "Bonjour!", "source_language": "fr", "target_language": "en"},
+    {"text": "こんにちは", "source_language": "ja", "target_language": "en"}
+  ]
+}
+
+Click "Load Sample" to see complete examples!' required></textarea>
+
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <button type="submit" class="s3-btn">
+                            🚀 Process Content
+                        </button>
+                        <button type="button" class="s3-btn" onclick="fillSampleContent()" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">
+                            📝 Load Sample
+                        </button>
+                    </div>
+                </form>
             </div>
-            <div class="stat-card">
-                <div class="stat-number" id="charactersProcessed">0</div>
-                <div class="stat-label">Characters Processed</div>
+
+            <!-- Upload File Tab -->
+            <div id="uploadTab" class="tab-content active">
+                <form id="s3UploadForm">
+                    <div style="margin-bottom: 24px;">
+                        <label for="jsonFileUpload" style="display: block; margin-bottom: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.9); font-size: 1.1rem;">
+                            📄 Upload JSON Translation File
+                        </label>
+                        <div class="file-upload-container">
+                            <input type="file" id="jsonFileUpload" accept=".json,application/json" required
+                                   onchange="handleFileUpload(event)">
+                            <div id="filePreview" style="margin-top: 20px; padding: 20px; background: rgba(255, 255, 255, 0.05); border-radius: 12px; display: none;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                    <span style="font-weight: 600; color: #10b981;">📋 File Preview</span>
+                                    <button type="button" onclick="clearFilePreview()" style="background: rgba(239, 68, 68, 0.2); border: none; color: #fecaca; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px;">Clear</button>
+                                </div>
+                                <div id="fileContent" style="font-family: 'Monaco', 'Menlo', monospace; font-size: 12px; color: rgba(255, 255, 255, 0.8); background: rgba(0, 0, 0, 0.2); padding: 16px; border-radius: 8px; max-height: 250px; overflow-y: auto; white-space: pre-wrap;"></div>
+                                <div id="fileInfo" style="margin-top: 15px; font-size: 0.9rem; color: rgba(255, 255, 255, 0.7);"></div>
+                            </div>
+                        </div>
+                        <small style="color: rgba(255, 255, 255, 0.6); display: block; margin-top: 12px; line-height: 1.4;">
+                            💡 Upload your JSON file (supports both simple and advanced formats)<br>
+                            📁 Try uploading: <code style="background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px;">sample_simple_translation.json</code> or <code style="background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px;">sample_advanced_translation.json</code>
+                        </small>
+                    </div>
+
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <button type="submit" class="s3-btn" id="uploadProcessBtn" disabled>
+                            📤 Process Uploaded File
+                        </button>
+                        <button type="button" class="s3-btn" onclick="downloadSampleFile('simple')" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">
+                            📥 Download Simple Sample
+                        </button>
+                        <button type="button" class="s3-btn" onclick="downloadSampleFile('advanced')" style="background: linear-gradient(135deg, #059669, #047857);">
+                            📥 Download Advanced Sample
+                        </button>
+                    </div>
+                </form>
             </div>
-            <div class="stat-card">
-                <div class="stat-number" id="avgResponseTime">0ms</div>
-                <div class="stat-label">Response Time</div>
+
+            <div id="s3ResultSection" class="result-section">
+                <h4 style="color: white; margin-bottom: 20px; font-size: 1.3rem;">S3 Processing Results</h4>
+                <div id="s3Results" class="translation-result"></div>
             </div>
+
+            <div id="s3ErrorSection" style="display: none;"></div>
         </div>
     </div>
 
     <script>
-        let translationStats = {
-            total: 0,
-            successful: 0,
-            characters: 0,
-            totalTime: 0
-        };
-
-        // Character counter with enhanced visual feedback
-        document.getElementById('textToTranslate').addEventListener('input', function() {
-            const text = this.value;
-            const charCount = text.length;
-            const counter = document.getElementById('charCount');
-            counter.textContent = charCount.toLocaleString();
-            
-            // Enhanced color coding with smooth transitions
-            if (charCount > 5000) {
-                counter.style.color = '#ef4444';
-                counter.style.fontWeight = '600';
-            } else if (charCount > 3000) {
-                counter.style.color = '#f59e0b';
-                counter.style.fontWeight = '500';
-            } else {
-                counter.style.color = 'rgba(255, 255, 255, 0.7)';
-                counter.style.fontWeight = '400';
-            }
-        });
-
-        // Enhanced swap languages function with animation
-        function swapLanguages() {
-            const sourceSelect = document.getElementById('sourceLanguage');
-            const targetSelect = document.getElementById('targetLanguage');
-            const swapBtn = document.querySelector('.swap-btn');
-            
-            // Add rotation animation
-            swapBtn.style.transform = 'scale(1.1) rotate(180deg)';
-            
-            setTimeout(() => {
-                const tempValue = sourceSelect.value;
-                sourceSelect.value = targetSelect.value;
-                targetSelect.value = tempValue;
-                swapBtn.style.transform = '';
-            }, 200);
-        }
-
         // Enhanced API connection test with better UX
         async function testConnection() {
             const apiUrl = document.getElementById('apiUrl').value;
@@ -898,54 +729,133 @@
             }, 4000);
         }
 
-        // Main translation form handler with enhanced UX
-        document.getElementById('translationForm').addEventListener('submit', async function(e) {
+        // S3 Tab Management
+        function switchS3Tab(tabName) {
+            // Remove active class from all tabs and content
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Add active class to selected tab and content
+            event.target.classList.add('active');
+            let targetTab;
+            switch(tabName) {
+                case 'upload':
+                    targetTab = 'uploadTab';
+                    break;
+                case 'direct':
+                    targetTab = 'directTab';
+                    break;
+            }
+            document.getElementById(targetTab).classList.add('active');
+        }
+
+        // Fill sample content for direct processing
+        function fillSampleContent() {
+            // Alternate between simple format and advanced (per-item) format
+            const isAdvanced = Math.random() > 0.5;
+            
+            let sampleContent;
+            
+            if (isAdvanced) {
+                // Advanced format: each text item has its own language specification
+                sampleContent = {
+                    "texts": [
+                        {
+                            "text": "Hello, world! Welcome to FafaLingo.",
+                            "source_language": "en",
+                            "target_language": "es"
+                        },
+                        {
+                            "text": "Bonjour le monde!",
+                            "source_language": "fr",
+                            "target_language": "en"
+                        },
+                        {
+                            "text": "こんにちは世界！",
+                            "source_language": "ja",
+                            "target_language": "en"
+                        },
+                        {
+                            "text": "Different languages in one request",
+                            "source_language": "en",
+                            "target_language": "de"
+                        }
+                    ],
+                    "metadata": {
+                        "user": "web_interface",
+                        "project": "fafalingo_multi_lang",
+                        "timestamp": new Date().toISOString(),
+                        "format": "advanced_per_item",
+                        "note": "Each text item can have different source and target languages"
+                    }
+                };
+            } else {
+                // Simple format: all texts use the same source and target language
+                sampleContent = {
+                    "texts": [
+                        "Hello, world! Welcome to FafaLingo.",
+                        "This is a sample translation request.",
+                        "You can process multiple texts at once."
+                    ],
+                    "source_language": "en",
+                    "target_language": "es",
+                    "metadata": {
+                        "user": "web_interface",
+                        "project": "fafalingo_simple",
+                        "timestamp": new Date().toISOString(),
+                        "format": "simple_uniform",
+                        "note": "All texts use the same source and target languages"
+                    }
+                };
+            }
+            
+            document.getElementById('s3DirectContent').value = JSON.stringify(sampleContent, null, 2);
+            
+            // Show notification about which format was loaded
+            showNotification(
+                `📝 Loaded ${isAdvanced ? 'Advanced (Multi-Language)' : 'Simple (Uniform Language)'} sample format`, 
+                'info'
+            );
+        }
+
+        // Handle S3 Direct Content Form
+        document.getElementById('s3DirectForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             
             const apiUrl = document.getElementById('apiUrl').value;
-            const sourceLanguage = document.getElementById('sourceLanguage').value;
-            const targetLanguage = document.getElementById('targetLanguage').value;
-            const textToTranslate = document.getElementById('textToTranslate').value;
+            const directContent = document.getElementById('s3DirectContent').value;
             
             if (!apiUrl) {
                 showNotification('Please enter a valid API URL', 'warning');
                 return;
             }
 
-            if (sourceLanguage === targetLanguage) {
-                showNotification('Source and target languages cannot be the same', 'warning');
+            let parsedContent;
+            try {
+                parsedContent = JSON.parse(directContent);
+            } catch (error) {
+                showNotification('Invalid JSON format in content', 'error');
                 return;
             }
 
-            // Prepare texts array (split by lines and filter empty)
-            const texts = textToTranslate.split('\n').filter(line => line.trim());
+            await processS3Request({
+                file_content: parsedContent
+            });
+        });
+
+        // Process S3 request
+        async function processS3Request(requestPayload) {
+            const apiUrl = document.getElementById('apiUrl').value;
             
-            if (texts.length === 0) {
-                showNotification('Please enter some text to translate', 'warning');
-                return;
-            }
-
-            // Show loading state with enhanced animation
-            setLoadingState(true);
-            hideError();
-            hideResults();
+            // Show processing state
+            setS3LoadingState(true);
+            hideS3Error();
+            hideS3Results();
             
             const startTime = Date.now();
 
             try {
-                const requestPayload = {
-                    texts: texts,
-                    source_language: sourceLanguage,
-                    target_language: targetLanguage,
-                    metadata: {
-                        user: 'web_interface',
-                        timestamp: new Date().toISOString(),
-                        source: 'fafalingo_website',
-                        user_agent: navigator.userAgent
-                    }
-                };
-
-                const response = await fetch(`${apiUrl}/translate`, {
+                const response = await fetch(`${apiUrl}/process_s3`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -955,113 +865,159 @@
 
                 if (!response.ok) {
                     const errorData = await response.json().catch(() => ({}));
-                    throw new Error(`HTTP ${response.status}: ${errorData.message || response.statusText}`);
+                    throw new Error(`HTTP ${response.status}: ${errorData.error || response.statusText}`);
                 }
 
                 const result = await response.json();
                 const endTime = Date.now();
                 const responseTime = endTime - startTime;
 
-                // Update stats with animation
-                updateStats(result, responseTime);
+                // Display S3 results
+                displayS3Results(result, responseTime);
                 
-                // Display results with stagger animation
-                displayResults(result);
-                
-                showNotification(`✅ Successfully translated ${result.translations.length} text(s)`, 'success');
+                showNotification(`✅ S3 processing completed successfully`, 'success');
                 
             } catch (error) {
-                console.error('Translation error:', error);
-                showError(`Translation failed: ${error.message}`);
-                showNotification(`❌ Translation failed: ${error.message}`, 'error');
+                console.error('S3 processing error:', error);
+                showS3Error(`S3 processing failed: ${error.message}`);
+                showNotification(`❌ S3 processing failed: ${error.message}`, 'error');
             } finally {
-                setLoadingState(false);
-            }
-        });
-
-        function setLoadingState(loading) {
-            const btn = document.getElementById('translateBtn');
-            const btnText = btn.querySelector('.btn-text');
-            const loadingSpinner = btn.querySelector('.loading');
-            
-            if (loading) {
-                btn.disabled = true;
-                btnText.style.display = 'none';
-                loadingSpinner.style.display = 'flex';
-                btn.style.transform = 'scale(0.98)';
-            } else {
-                btn.disabled = false;
-                btnText.style.display = 'block';
-                loadingSpinner.style.display = 'none';
-                btn.style.transform = '';
+                setS3LoadingState(false);
             }
         }
 
-        function displayResults(result) {
-            const resultsSection = document.getElementById('resultSection');
-            const resultsContainer = document.getElementById('translationResults');
+        // Display S3 processing results
+        function displayS3Results(result, responseTime) {
+            const resultsSection = document.getElementById('s3ResultSection');
+            const resultsContainer = document.getElementById('s3Results');
             
-            let html = '';
-            
-            result.translations.forEach((translation, index) => {
-                const statusColor = translation.status === 'success' ? '#10b981' : 
-                                  translation.status === 'error' ? '#ef4444' : '#f59e0b';
-                
-                const statusEmoji = translation.status === 'success' ? '✅' : 
-                                  translation.status === 'error' ? '❌' : '⚠️';
-                
-                html += `
-                    <div class="translation-item" style="animation-delay: ${index * 0.1}s;">
-                        <div class="translation-content">
-                            <div class="text-row">
-                                <div class="text-label">FROM</div>
-                                <div class="text-content original-text">${escapeHtml(translation.original_text)}</div>
+            let html = `
+                <div class="s3-result-header" style="margin-bottom: 25px; padding: 20px; background: rgba(102, 126, 234, 0.1); border-radius: 12px; border-left: 4px solid #667eea;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                        <div>
+                            <h4 style="color: #667eea; margin: 0 0 8px 0; font-size: 1.2rem;">S3 Workflow Processing Summary</h4>
+                            <p style="color: rgba(255, 255, 255, 0.8); margin: 0; font-size: 0.9rem;">
+                                ${result.processing_method?.includes('simulation') ? '🔄 Full S3 Simulation' : '📁 S3 File Processing'} • Status: ${result.status} • Response Time: ${responseTime}ms
+                            </p>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="color: #667eea; font-size: 1.1rem; font-weight: 600;">
+                                ${result.summary ? `${result.summary.success_rate}% Success` : 'N/A'}
                             </div>
-                            <div class="text-row">
-                                <div class="text-label">TO</div>
-                                <div class="text-content translated-text">${escapeHtml(translation.translated_text || 'Translation failed')}</div>
+                            <div style="color: rgba(255, 255, 255, 0.7); font-size: 0.85rem;">
+                                ${result.summary ? `${result.summary.successful}/${result.summary.total_texts} texts` : ''}
                             </div>
                         </div>
-                        
-                        <div class="translation-status">
-                            <div class="status-left">
-                                <span style="color: ${statusColor};">${statusEmoji} ${translation.status.toUpperCase()}</span>
-                                ${translation.error ? `<span style="color: #fecaca; font-size: 0.75rem;">• ${translation.error}</span>` : ''}
-                            </div>
-                            <div class="status-right">
-                                ${translation.character_count ? `<span>${translation.character_count} chars</span>` : ''}
-                                ${translation.confidence_score ? `<span>${Math.round(translation.confidence_score * 100)}% confidence</span>` : ''}
-                                ${translation.status === 'success' ? `<button class="copy-result-btn" onclick="copyTranslation('${escapeHtml(translation.translated_text).replace(/'/g, "\\'")}')">Copy</button>` : ''}
-                            </div>
-                        </div>
-                    </div>
-                `;
-            });
-
-            // Add compact summary
-            const sourceFlag = getLanguageFlag(result.request_metadata.source_language);
-            const targetFlag = getLanguageFlag(result.request_metadata.target_language);
-            
-            html += `
-                <div class="translation-summary">
-                    <div class="summary-item">
-                        <div class="summary-label">Direction</div>
-                        <div class="summary-value">${sourceFlag} → ${targetFlag}</div>
-                    </div>
-                    <div class="summary-item">
-                        <div class="summary-label">Success Rate</div>
-                        <div class="summary-value">${result.summary.success_rate}%</div>
-                    </div>
-                    <div class="summary-item">
-                        <div class="summary-label">Characters</div>
-                        <div class="summary-value">${result.summary.total_characters_translated.toLocaleString()}</div>
-                    </div>
-                    <div class="summary-item">
-                        <div class="summary-label">Processed</div>
-                        <div class="summary-value">${new Date(result.request_metadata.processing_timestamp).toLocaleTimeString()}</div>
                     </div>
                 </div>
             `;
+
+            // Show S3 workflow information
+            if (result.input_file) {
+                const isSimulation = result.processing_method?.includes('simulation');
+                html += `
+                    <div style="background: rgba(255, 255, 255, 0.05); padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+                        <h5 style="color: white; margin: 0 0 15px 0;">🔄 S3 Workflow Steps</h5>
+                        
+                        <!-- Step 1: Input File -->
+                        <div style="margin-bottom: 15px; padding: 12px; background: rgba(16, 185, 129, 0.1); border-left: 3px solid #10b981; border-radius: 8px;">
+                            <div style="font-weight: 600; color: #10b981; margin-bottom: 5px;">
+                                📤 Step 1: ${isSimulation ? 'Input Saved to REQUEST_BUCKET' : 'Input File Located'}
+                            </div>
+                            <div style="font-family: monospace; font-size: 0.85rem; color: rgba(255, 255, 255, 0.8);">
+                                ${result.input_file.url || `s3://${result.input_file.bucket}/${result.input_file.key}`}
+                            </div>
+                            ${result.input_file.size ? `<div style="font-size: 0.8rem; color: rgba(255, 255, 255, 0.6); margin-top: 3px;">Size: ${result.input_file.size.toLocaleString()} bytes</div>` : ''}
+                        </div>
+
+                        <!-- Step 2: Processing -->
+                        <div style="margin-bottom: 15px; padding: 12px; background: rgba(102, 126, 234, 0.1); border-left: 3px solid #667eea; border-radius: 8px;">
+                            <div style="font-weight: 600; color: #667eea; margin-bottom: 5px;">
+                                ⚙️ Step 2: Translation Processing
+                            </div>
+                            <div style="font-size: 0.85rem; color: rgba(255, 255, 255, 0.8);">
+                                AWS Translate processed ${result.summary?.total_texts || 0} text(s) with ${result.summary?.success_rate || 0}% success rate
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Output File -->
+                        ${result.output_file ? `
+                        <div style="margin-bottom: 10px; padding: 12px; background: rgba(245, 158, 11, 0.1); border-left: 3px solid #f59e0b; border-radius: 8px;">
+                            <div style="font-weight: 600; color: #f59e0b; margin-bottom: 5px;">
+                                📥 Step 3: Results Saved to RESPONSE_BUCKET
+                            </div>
+                            <div style="font-family: monospace; font-size: 0.85rem; color: rgba(255, 255, 255, 0.8);">
+                                ${result.output_file.url || `s3://${result.output_file.bucket}/${result.output_file.key}`}
+                            </div>
+                            <div style="font-size: 0.8rem; margin-top: 3px;">
+                                <span style="color: ${result.output_file.status === 'uploaded' ? '#10b981' : '#f59e0b'};">
+                                    Status: ${result.output_file.status}
+                                </span>
+                            </div>
+                        </div>
+                        ` : ''}
+                        
+                        ${isSimulation ? `
+                        <div style="padding: 10px; background: rgba(59, 130, 246, 0.1); border-radius: 8px; font-size: 0.85rem; color: rgba(255, 255, 255, 0.7);">
+                            💡 <strong>Simulation Mode:</strong> This request simulated the complete S3 event processing workflow by saving input to REQUEST_BUCKET, processing translations, and saving results to RESPONSE_BUCKET.
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            // Show translation results if available
+            if (result.translation_result && result.translation_result.translations) {
+                html += '<div style="margin-bottom: 20px;"><h5 style="color: white; margin: 0 0 15px 0;">Translation Results</h5>';
+                
+                result.translation_result.translations.forEach((translation, index) => {
+                    const statusColor = translation.status === 'success' ? '#10b981' : 
+                                      translation.status === 'error' ? '#ef4444' : '#f59e0b';
+                    
+                    const statusEmoji = translation.status === 'success' ? '✅' : 
+                                      translation.status === 'error' ? '❌' : '⚠️';
+                    
+                    html += `
+                        <div class="translation-item" style="margin-bottom: 15px; animation-delay: ${index * 0.05}s;">
+                            <div class="translation-content">
+                                <div style="margin-bottom: 8px;">
+                                    <div style="font-size: 0.8rem; color: rgba(255, 255, 255, 0.6); margin-bottom: 4px;">ORIGINAL</div>
+                                    <div style="color: rgba(255, 255, 255, 0.7); font-style: italic;">${escapeHtml(translation.original_text)}</div>
+                                </div>
+                                <div style="margin-bottom: 8px;">
+                                    <div style="font-size: 0.8rem; color: rgba(255, 255, 255, 0.6); margin-bottom: 4px;">TRANSLATED</div>
+                                    <div style="color: white; font-weight: 500;">${escapeHtml(translation.translated_text || 'Translation failed')}</div>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <span style="color: ${statusColor};">${statusEmoji} ${translation.status.toUpperCase()}</span>
+                                    ${translation.error ? `<span style="color: #fecaca; font-size: 0.75rem;">• ${translation.error}</span>` : ''}
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 15px; font-size: 0.8rem; color: rgba(255, 255, 255, 0.7);">
+                                    ${translation.character_count ? `<span>${translation.character_count} chars</span>` : ''}
+                                    ${translation.status === 'success' ? `<button class="copy-result-btn" onclick="copyTranslation('${escapeHtml(translation.translated_text).replace(/'/g, "\\'")}')">Copy</button>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += '</div>';
+            }
+
+            // Show processing metadata
+            if (result.processing_timestamp) {
+                html += `
+                    <div style="background: rgba(255, 255, 255, 0.03); padding: 12px; border-radius: 8px; font-size: 0.85rem; color: rgba(255, 255, 255, 0.7);">
+                        <strong>Processing Details:</strong> 
+                        Processed at ${new Date(result.processing_timestamp).toLocaleString()} • 
+                        Method: ${result.processing_method}
+                        ${result.translation_result?.request_metadata?.processor ? ` • Processor: ${result.translation_result.request_metadata.processor}` : ''}
+                    </div>
+                `;
+            }
 
             resultsContainer.innerHTML = html;
             resultsSection.style.display = 'block';
@@ -1072,80 +1028,206 @@
             }, 300);
         }
 
-        function getLanguageFlag(langCode) {
-            const flags = {
-                'en': '🇺🇸', 'es': '🇪🇸', 'fr': '🇫🇷', 'de': '🇩🇪', 'it': '🇮🇹',
-                'pt': '🇵🇹', 'ru': '🇷🇺', 'ja': '🇯🇵', 'ko': '🇰🇷', 'zh': '🇨🇳',
-                'ar': '🇸🇦', 'hi': '🇮🇳'
-            };
-            return flags[langCode] || '🌍';
-        }
-
-        function updateStats(result, responseTime) {
-            const previousStats = { ...translationStats };
+        // S3 UI helper functions
+        function setS3LoadingState(loading) {
+            const directBtn = document.querySelector('#s3DirectForm button[type="submit"]');
+            const uploadBtn = document.querySelector('#uploadProcessBtn');
             
-            translationStats.total += result.summary.successful + result.summary.failed;
-            translationStats.successful += result.summary.successful;
-            translationStats.characters += result.summary.total_characters_translated;
-            translationStats.totalTime += responseTime;
-
-            // Animate number changes
-            animateStatChange('totalTranslations', previousStats.total, translationStats.total);
-            animateStatChange('successRate', 
-                previousStats.total > 0 ? Math.round((previousStats.successful / previousStats.total) * 100) : 0,
-                translationStats.total > 0 ? Math.round((translationStats.successful / translationStats.total) * 100) : 0,
-                '%'
-            );
-            animateStatChange('charactersProcessed', previousStats.characters, translationStats.characters, '', true);
-            animateStatChange('avgResponseTime', 
-                previousStats.total > 0 ? Math.round(previousStats.totalTime / previousStats.total) : 0,
-                translationStats.total > 0 ? Math.round(translationStats.totalTime / translationStats.total) : 0,
-                'ms'
-            );
-
-            document.getElementById('statsSection').style.display = 'grid';
-        }
-
-        function animateStatChange(elementId, from, to, suffix = '', useLocaleString = false) {
-            const element = document.getElementById(elementId);
-            const duration = 1000;
-            const steps = 30;
-            const increment = (to - from) / steps;
-            let current = from;
-            let step = 0;
-
-            const timer = setInterval(() => {
-                step++;
-                current += increment;
-                
-                if (step >= steps) {
-                    current = to;
-                    clearInterval(timer);
+            [directBtn, uploadBtn].forEach(btn => {
+                if (btn) {
+                    btn.disabled = loading;
+                    if (loading) {
+                        btn.style.opacity = '0.7';
+                        if (btn.innerHTML.includes('Process Content')) {
+                            btn.innerHTML = '⏳ Processing...';
+                        } else if (btn.innerHTML.includes('Process Uploaded')) {
+                            btn.innerHTML = '⏳ Processing...';
+                        }
+                    } else {
+                        btn.style.opacity = '';
+                        if (btn === directBtn) {
+                            btn.innerHTML = '🚀 Process Content';
+                        } else if (btn === uploadBtn) {
+                            btn.innerHTML = '📤 Process Uploaded File';
+                        }
+                    }
                 }
-                
-                const displayValue = useLocaleString ? Math.round(current).toLocaleString() : Math.round(current);
-                element.textContent = displayValue + suffix;
-            }, duration / steps);
+            });
         }
 
-        function showError(message) {
-            const errorSection = document.getElementById('errorSection');
+        function showS3Error(message) {
+            const errorSection = document.getElementById('s3ErrorSection');
             errorSection.innerHTML = `<div class="error">${escapeHtml(message)}</div>`;
             errorSection.style.display = 'block';
         }
 
-        function hideError() {
-            document.getElementById('errorSection').style.display = 'none';
+        function hideS3Error() {
+            document.getElementById('s3ErrorSection').style.display = 'none';
         }
 
-        function hideResults() {
-            document.getElementById('resultSection').style.display = 'none';
+        function hideS3Results() {
+            document.getElementById('s3ResultSection').style.display = 'none';
         }
+
+        // File upload handling
+        let uploadedFileContent = null;
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const content = e.target.result;
+                    const jsonContent = JSON.parse(content);
+                    
+                    // Store the content
+                    uploadedFileContent = jsonContent;
+                    
+                    // Show preview
+                    document.getElementById('filePreview').style.display = 'block';
+                    document.getElementById('fileContent').textContent = JSON.stringify(jsonContent, null, 2);
+                    
+                    // Detect format
+                    const isAdvanced = Array.isArray(jsonContent.texts) && 
+                                     jsonContent.texts.length > 0 && 
+                                     typeof jsonContent.texts[0] === 'object';
+                    
+                    // Update file info
+                    const fileInfo = document.getElementById('fileInfo');
+                    fileInfo.innerHTML = `
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;">
+                            <div><strong>📄 File:</strong> ${file.name}</div>
+                            <div><strong>📊 Size:</strong> ${(file.size / 1024).toFixed(1)} KB</div>
+                            <div><strong>🔤 Format:</strong> ${isAdvanced ? 'Advanced (Multi-Lang)' : 'Simple (Uniform)'}</div>
+                            <div><strong>📝 Texts:</strong> ${jsonContent.texts?.length || 0}</div>
+                            ${isAdvanced ? '<div><strong>🌍 Languages:</strong> Mixed</div>' : 
+                              `<div><strong>🌍 Direction:</strong> ${jsonContent.source_language || 'N/A'} → ${jsonContent.target_language || 'N/A'}</div>`}
+                        </div>
+                    `;
+                    
+                    // Enable the process button
+                    document.getElementById('uploadProcessBtn').disabled = false;
+                    
+                    showNotification(`📄 File loaded successfully! Detected ${isAdvanced ? 'advanced' : 'simple'} format with ${jsonContent.texts?.length || 0} texts.`, 'success');
+                    
+                } catch (error) {
+                    showNotification('❌ Invalid JSON file. Please upload a valid translation JSON.', 'error');
+                    clearFilePreview();
+                }
+            };
+            
+            reader.readAsText(file);
+        }
+
+        function clearFilePreview() {
+            document.getElementById('filePreview').style.display = 'none';
+            document.getElementById('jsonFileUpload').value = '';
+            document.getElementById('uploadProcessBtn').disabled = true;
+            uploadedFileContent = null;
+        }
+
+        // Download sample files
+        function downloadSampleFile(type) {
+            let content, filename;
+            
+            if (type === 'simple') {
+                content = {
+                    "texts": [
+                        "Hello, world! Welcome to FafaLingo translation service.",
+                        "This is a simple format where all texts share the same source and target languages.",
+                        "Perfect for batch translation of content in a single language pair.",
+                        "You can include up to 100 texts in a single request.",
+                        "The service supports over 75 languages through AWS Translate."
+                    ],
+                    "source_language": "en",
+                    "target_language": "es",
+                    "metadata": {
+                        "user": "demo_user",
+                        "project": "fafalingo_simple_demo",
+                        "timestamp": new Date().toISOString(),
+                        "format": "simple_uniform",
+                        "description": "Simple format sample for S3 processing"
+                    }
+                };
+                filename = 'sample_simple_translation.json';
+            } else {
+                content = {
+                    "texts": [
+                        {
+                            "text": "Hello, world! Welcome to our multilingual service.",
+                            "source_language": "en",
+                            "target_language": "es"
+                        },
+                        {
+                            "text": "Bonjour le monde! Bienvenue dans notre service.",
+                            "source_language": "fr",
+                            "target_language": "en"
+                        },
+                        {
+                            "text": "こんにちは世界！私たちのサービスへようこそ。",
+                            "source_language": "ja",
+                            "target_language": "en"
+                        },
+                        {
+                            "text": "Hola mundo! Este es un ejemplo avanzado.",
+                            "source_language": "es",
+                            "target_language": "de"
+                        }
+                    ],
+                    "metadata": {
+                        "user": "demo_user_advanced",
+                        "project": "fafalingo_multilang_demo",
+                        "timestamp": new Date().toISOString(),
+                        "format": "advanced_per_item",
+                        "description": "Advanced format sample with mixed languages for S3 processing"
+                    }
+                };
+                filename = 'sample_advanced_translation.json';
+            }
+            
+            // Create and download the file
+            const blob = new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showNotification(`📥 ${type === 'simple' ? 'Simple' : 'Advanced'} sample file downloaded: ${filename}`, 'success');
+        }
+
+        // Handle upload form submission
+        document.getElementById('s3UploadForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!uploadedFileContent) {
+                showNotification('Please upload a JSON file first', 'warning');
+                return;
+            }
+
+            await processS3Request({
+                file_content: uploadedFileContent
+            });
+        });
 
         function escapeHtml(text) {
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
+        }
+
+        // Add copy to clipboard functionality for results
+        function copyTranslation(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showNotification('Translation copied to clipboard!', 'success');
+            }).catch(() => {
+                showNotification('Failed to copy to clipboard', 'error');
+            });
         }
 
         // Enhanced page initialization
@@ -1160,10 +1242,6 @@
             document.getElementById('apiUrl').addEventListener('change', function() {
                 localStorage.setItem('fafalingo_api_url', this.value);
             });
-
-            // Set default languages
-            document.getElementById('sourceLanguage').value = 'en';
-            document.getElementById('targetLanguage').value = 'es';
             
             // Add smooth focus transitions
             const inputs = document.querySelectorAll('input, textarea, select');
@@ -1179,16 +1257,15 @@
 
             // Add keyboard shortcuts
             document.addEventListener('keydown', function(e) {
-                // Ctrl/Cmd + Enter to translate
+                // Ctrl/Cmd + Enter to process content
                 if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
                     e.preventDefault();
-                    document.getElementById('translationForm').dispatchEvent(new Event('submit'));
-                }
-                
-                // Ctrl/Cmd + Shift + S to swap languages
-                if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'S') {
-                    e.preventDefault();
-                    swapLanguages();
+                    const activeTab = document.querySelector('.tab-content.active');
+                    if (activeTab && activeTab.id === 'directTab') {
+                        document.getElementById('s3DirectForm').dispatchEvent(new Event('submit'));
+                    } else if (activeTab && activeTab.id === 'uploadTab') {
+                        document.getElementById('s3UploadForm').dispatchEvent(new Event('submit'));
+                    }
                 }
             });
 
@@ -1221,34 +1298,9 @@
 
             // Show welcome message
             setTimeout(() => {
-                showNotification('Welcome to FafaLingo! Enter your API URL to get started.', 'info');
+                showNotification('Welcome to FafaLingo S3 Event Processing! Enter your API URL to get started.', 'info');
             }, 1000);
         });
-
-        // Add performance monitoring
-        let performanceMetrics = {
-            translations: [],
-            errors: [],
-            apiCalls: 0
-        };
-
-        // Enhanced error handling
-        window.addEventListener('error', function(e) {
-            performanceMetrics.errors.push({
-                message: e.message,
-                timestamp: new Date().toISOString(),
-                stack: e.error?.stack
-            });
-        });
-
-        // Add copy to clipboard functionality for results
-        function copyTranslation(text) {
-            navigator.clipboard.writeText(text).then(() => {
-                showNotification('Translation copied to clipboard!', 'success');
-            }).catch(() => {
-                showNotification('Failed to copy to clipboard', 'error');
-            });
-        }
     </script>
 </body>
 </html>
