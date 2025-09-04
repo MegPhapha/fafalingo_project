@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FafaLingo - AI Translation Service</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-primary: #1a202c;
+            --text-secondary: #4a5568;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --success-green: #10b981;
+            --error-red: #ef4444;
+            --warning-orange: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 25%, #2d1b69 50%, #764ba2 75%, #667eea 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* Animated background elements */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(45deg, rgba(102, 126, 234, 0.3), rgba(118, 75, 162, 0.3));
+            filter: blur(40px);
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .shape:nth-child(1) {
+            width: 300px;
+            height: 300px;
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .shape:nth-child(2) {
+            width: 200px;
+            height: 200px;
+            top: 60%;
+            right: 15%;
+            animation-delay: -7s;
+        }
+
+        .shape:nth-child(3) {
+            width: 150px;
+            height: 150px;
+            bottom: 20%;
+            left: 60%;
+            animation-delay: -14s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.3; }
+            33% { transform: translateY(-30px) rotate(120deg); opacity: 0.6; }
+            66% { transform: translateY(30px) rotate(240deg); opacity: 0.4; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: slideInDown 1s ease-out;
+        }
+
+        .logo {
+            font-size: 4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            text-shadow: 0 0 30px rgba(102, 126, 234, 0.5);
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 20px rgba(102, 126, 234, 0.5)); }
+            to { filter: drop-shadow(0 0 40px rgba(102, 126, 234, 0.8)); }
+        }
+
+        .tagline {
+            font-size: 1.4rem;
+            font-weight: 300;
+            opacity: 0.9;
+            margin-bottom: 40px;
+            letter-spacing: 0.5px;
+        }
+
+        .main-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            padding: 50px;
+            margin-bottom: 40px;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            animation: slideInUp 1s ease-out 0.3s both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+        }
+
+        .form-group {
+            margin-bottom: 35px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+        }
+
+        .language-selector {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        select {
+            flex: 1;
+            min-width: 220px;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            font-size: 16px;
+            color: white;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: rgba(102, 126, 234, 0.8);
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        select option {
+            background: #1a202c;
+            color: white;
+        }
+
+        .swap-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            width: 56px;
+            height: 56px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .swap-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(255, 255, 255, 0.1), transparent);
+            transition: transform 0.3s ease;
+            transform: translateX(-100%);
+        }
+
+        .swap-btn:hover {
+            transform: scale(1.1) rotate(180deg);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+
+        .swap-btn:hover::before {
+            transform: translateX(100%);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 140px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            font-size: 16px;
+            resize: vertical;
+            font-family: inherit;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        textarea::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: rgba(102, 126, 234, 0.8);
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.2);
+        }
+
+        .translate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-size: 200% 200%;
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            animation: gradientShift 3s ease infinite;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .translate-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(255, 255, 255, 0.1), transparent, rgba(255, 255, 255, 0.1));
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+
+        .translate-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 50px rgba(102, 126, 234, 0.6);
+        }
+
+        .translate-btn:hover::before {
+            transform: translateX(100%);
+        }
+
+        .translate-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result-section {
+            display: none;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .translation-result {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .translation-item {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+            animation: slideInRight 0.6s ease;
+        }
+
+        .translation-item:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateX(8px);
+        }
+
+        .original-text {
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 12px;
+            font-style: italic;
+            font-size: 0.95em;
+        }
+
+        .translated-text {
+            color: white;
+            font-weight: 500;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .stat-card:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .error {
+            background: rgba(239, 68, 68, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fecaca;
+            padding: 20px;
+            border-radius: 16px;
+            margin-top: 25px;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin-top: 60px;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            padding: 35px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 10px rgba(102, 126, 234, 0.5));
+        }
+
+        .feature-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .feature-desc {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.7;
+            font-size: 1rem;
+        }
+
+        .api-config {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .api-input {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            font-size: 14px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .api-input:focus {
+            outline: none;
+            border-color: rgba(102, 126, 234, 0.6);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .api-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .copy-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            margin-left: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .copy-btn:hover {
+            background: linear-gradient(135deg, #059669, #047857);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        /* Animations */
+        @keyframes slideInDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .main-card {
+                padding: 30px 20px;
+                margin: 15px 0;
+            }
+            
+            .logo {
+                font-size: 3rem;
+            }
+            
+            .language-selector {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .swap-btn {
+                align-self: center;
+                margin: 15px 0;
+                transform: rotate(90deg);
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+        }
+
+        /* Dark mode enhancements */
+        @media (prefers-color-scheme: dark) {
+            select option {
+                background: #0f0f23;
+            }
+        }
+
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            .main-card, .feature-card, .stat-card {
+                border-width: 2px;
+            }
+        }
+
+        /* Reduced motion support */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="floating-shapes">
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="logo">🌐 FafaLingo</div>
+            <div class="tagline">Bringing languages together, one cloud at a time</div>
+        </header>
+
+        <div class="main-card">
+            <div class="api-config">
+                <label for="apiUrl">API Endpoint URL:</label>
+                <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <input type="url" id="apiUrl" class="api-input" 
+                           placeholder="https://your-api-gateway-url.amazonaws.com/prod"
+                           value="https://your-api-gateway-url.amazonaws.com/prod"
+                           style="flex: 1; min-width: 300px;">
+                    <button class="copy-btn" onclick="testConnection()">Test Connection</button>
+                </div>
+                <small style="color: rgba(255, 255, 255, 0.7); margin-top: 10px; display: block;">
+                    Enter your FafaLingo API Gateway URL to get started
+                </small>
+            </div>
+
+            <form id="translationForm">
+                <div class="form-group">
+                    <label>Translation Languages</label>
+                    <div class="language-selector">
+                        <select id="sourceLanguage" required>
+                            <option value="">Select source language</option>
+                            <option value="en">🇺🇸 English</option>
+                            <option value="es">🇪🇸 Spanish</option>
+                            <option value="fr">🇫🇷 French</option>
+                            <option value="de">🇩🇪 German</option>
+                            <option value="it">🇮🇹 Italian</option>
+                            <option value="pt">🇵🇹 Portuguese</option>
+                            <option value="ru">🇷🇺 Russian</option>
+                            <option value="ja">🇯🇵 Japanese</option>
+                            <option value="ko">🇰🇷 Korean</option>
+                            <option value="zh">🇨🇳 Chinese (Simplified)</option>
+                            <option value="ar">🇸🇦 Arabic</option>
+                            <option value="hi">🇮🇳 Hindi</option>
+                        </select>
+                        
+                        <button type="button" class="swap-btn" onclick="swapLanguages()" title="Swap Languages">
+                            ⇄
+                        </button>
+                        
+                        <select id="targetLanguage" required>
+                            <option value="">Select target language</option>
+                            <option value="en">🇺🇸 English</option>
+                            <option value="es">🇪🇸 Spanish</option>
+                            <option value="fr">🇫🇷 French</option>
+                            <option value="de">🇩🇪 German</option>
+                            <option value="it">🇮🇹 Italian</option>
+                            <option value="pt">🇵🇹 Portuguese</option>
+                            <option value="ru">🇷🇺 Russian</option>
+                            <option value="ja">🇯🇵 Japanese</option>
+                            <option value="ko">🇰🇷 Korean</option>
+                            <option value="zh">🇨🇳 Chinese (Simplified)</option>
+                            <option value="ar">🇸🇦 Arabic</option>
+                            <option value="hi">🇮🇳 Hindi</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="textToTranslate">Text to Translate</label>
+                    <textarea id="textToTranslate" 
+                              placeholder="Enter your text here... You can enter multiple lines and they will be translated separately."
+                              required></textarea>
+                    <small style="color: rgba(255, 255, 255, 0.7); margin-top: 8px; display: block;">
+                        <span id="charCount">0</span> characters • Separate multiple texts with new lines
+                    </small>
+                </div>
+
+                <button type="submit" class="translate-btn" id="translateBtn">
+                    <span class="btn-text">🚀 Translate Text</span>
+                    <span class="loading">
+                        <div class="spinner"></div>
+                        Translating...
+                    </span>
+                </button>
+            </form>
+
+            <div id="resultSection" class="result-section">
+                <h3 style="margin-bottom: 25px; color: white; font-weight: 700; font-size: 1.5rem;">Translation Results</h3>
+                <div id="translationResults" class="translation-result"></div>
+            </div>
+
+            <div id="errorSection" style="display: none;"></div>
+        </div>
+
+        <div class="stats" id="statsSection" style="display: none;">
+            <div class="stat-card">
+                <div class="stat-number" id="totalTranslations">0</div>
+                <div class="stat-label">Total Translations</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="successRate">0%</div>
+                <div class="stat-label">Success Rate</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="charactersProcessed">0</div>
+                <div class="stat-label">Characters Processed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="avgResponseTime">0ms</div>
+                <div class="stat-label">Response Time</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let translationStats = {
+            total: 0,
+            successful: 0,
+            characters: 0,
+            totalTime: 0
+        };
+
+        // Character counter with enhanced visual feedback
+        document.getElementById('textToTranslate').addEventListener('input', function() {
+            const text = this.value;
+            const charCount = text.length;
+            const counter = document.getElementById('charCount');
+            counter.textContent = charCount.toLocaleString();
+            
+            // Enhanced color coding with smooth transitions
+            if (charCount > 5000) {
+                counter.style.color = '#ef4444';
+                counter.style.fontWeight = '600';
+            } else if (charCount > 3000) {
+                counter.style.color = '#f59e0b';
+                counter.style.fontWeight = '500';
+            } else {
+                counter.style.color = 'rgba(255, 255, 255, 0.7)';
+                counter.style.fontWeight = '400';
+            }
+        });
+
+        // Enhanced swap languages function with animation
+        function swapLanguages() {
+            const sourceSelect = document.getElementById('sourceLanguage');
+            const targetSelect = document.getElementById('targetLanguage');
+            const swapBtn = document.querySelector('.swap-btn');
+            
+            // Add rotation animation
+            swapBtn.style.transform = 'scale(1.1) rotate(180deg)';
+            
+            setTimeout(() => {
+                const tempValue = sourceSelect.value;
+                sourceSelect.value = targetSelect.value;
+                targetSelect.value = tempValue;
+                swapBtn.style.transform = '';
+            }, 200);
+        }
+
+        // Enhanced API connection test with better UX
+        async function testConnection() {
+            const apiUrl = document.getElementById('apiUrl').value;
+            if (!apiUrl) {
+                showNotification('Please enter an API URL', 'warning');
+                return;
+            }
+
+            const testBtn = event.target;
+            const originalText = testBtn.textContent;
+            testBtn.textContent = 'Testing...';
+            testBtn.disabled = true;
+            testBtn.style.background = 'linear-gradient(135deg, #6366f1, #8b5cf6)';
+
+            try {
+                const response = await fetch(`${apiUrl}/health`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    timeout: 10000
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    showNotification(`✅ Connection successful! Status: ${data.status}`, 'success');
+                    testBtn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+                } else {
+                    throw new Error(`${response.status} ${response.statusText}`);
+                }
+            } catch (error) {
+                showNotification(`❌ Connection failed: ${error.message}`, 'error');
+                testBtn.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
+            } finally {
+                setTimeout(() => {
+                    testBtn.textContent = originalText;
+                    testBtn.disabled = false;
+                    testBtn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+                }, 2000);
+            }
+        }
+
+        // Enhanced notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = message;
+            
+            const colors = {
+                success: 'linear-gradient(135deg, #10b981, #059669)',
+                error: 'linear-gradient(135deg, #ef4444, #dc2626)',
+                warning: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                info: 'linear-gradient(135deg, #3b82f6, #1d4ed8)'
+            };
+
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${colors[type]};
+                color: white;
+                padding: 16px 24px;
+                border-radius: 12px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                z-index: 10000;
+                font-weight: 500;
+                max-width: 400px;
+                animation: slideInRight 0.3s ease, fadeOut 0.3s ease 3.7s;
+                backdrop-filter: blur(10px);
+            `;
+
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 4000);
+        }
+
+        // Main translation form handler with enhanced UX
+        document.getElementById('translationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const apiUrl = document.getElementById('apiUrl').value;
+            const sourceLanguage = document.getElementById('sourceLanguage').value;
+            const targetLanguage = document.getElementById('targetLanguage').value;
+            const textToTranslate = document.getElementById('textToTranslate').value;
+            
+            if (!apiUrl) {
+                showNotification('Please enter a valid API URL', 'warning');
+                return;
+            }
+
+            if (sourceLanguage === targetLanguage) {
+                showNotification('Source and target languages cannot be the same', 'warning');
+                return;
+            }
+
+            // Prepare texts array (split by lines and filter empty)
+            const texts = textToTranslate.split('\n').filter(line => line.trim());
+            
+            if (texts.length === 0) {
+                showNotification('Please enter some text to translate', 'warning');
+                return;
+            }
+
+            // Show loading state with enhanced animation
+            setLoadingState(true);
+            hideError();
+            hideResults();
+            
+            const startTime = Date.now();
+
+            try {
+                const requestPayload = {
+                    texts: texts,
+                    source_language: sourceLanguage,
+                    target_language: targetLanguage,
+                    metadata: {
+                        user: 'web_interface',
+                        timestamp: new Date().toISOString(),
+                        source: 'fafalingo_website',
+                        user_agent: navigator.userAgent
+                    }
+                };
+
+                const response = await fetch(`${apiUrl}/translate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestPayload)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(`HTTP ${response.status}: ${errorData.message || response.statusText}`);
+                }
+
+                const result = await response.json();
+                const endTime = Date.now();
+                const responseTime = endTime - startTime;
+
+                // Update stats with animation
+                updateStats(result, responseTime);
+                
+                // Display results with stagger animation
+                displayResults(result);
+                
+                showNotification(`✅ Successfully translated ${result.translations.length} text(s)`, 'success');
+                
+            } catch (error) {
+                console.error('Translation error:', error);
+                showError(`Translation failed: ${error.message}`);
+                showNotification(`❌ Translation failed: ${error.message}`, 'error');
+            } finally {
+                setLoadingState(false);
+            }
+        });
+
+        function setLoadingState(loading) {
+            const btn = document.getElementById('translateBtn');
+            const btnText = btn.querySelector('.btn-text');
+            const loadingSpinner = btn.querySelector('.loading');
+            
+            if (loading) {
+                btn.disabled = true;
+                btnText.style.display = 'none';
+                loadingSpinner.style.display = 'flex';
+                btn.style.transform = 'scale(0.98)';
+            } else {
+                btn.disabled = false;
+                btnText.style.display = 'block';
+                loadingSpinner.style.display = 'none';
+                btn.style.transform = '';
+            }
+        }
+
+        function displayResults(result) {
+            const resultsSection = document.getElementById('resultSection');
+            const resultsContainer = document.getElementById('translationResults');
+            
+            let html = '';
+            
+            result.translations.forEach((translation, index) => {
+                const statusColor = translation.status === 'success' ? '#10b981' : 
+                                  translation.status === 'error' ? '#ef4444' : '#f59e0b';
+                
+                const statusEmoji = translation.status === 'success' ? '✅' : 
+                                  translation.status === 'error' ? '❌' : '⚠️';
+                
+                html += `
+                    <div class="translation-item" style="animation-delay: ${index * 0.1}s;">
+                        <div class="translation-content">
+                            <div class="text-row">
+                                <div class="text-label">FROM</div>
+                                <div class="text-content original-text">${escapeHtml(translation.original_text)}</div>
+                            </div>
+                            <div class="text-row">
+                                <div class="text-label">TO</div>
+                                <div class="text-content translated-text">${escapeHtml(translation.translated_text || 'Translation failed')}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="translation-status">
+                            <div class="status-left">
+                                <span style="color: ${statusColor};">${statusEmoji} ${translation.status.toUpperCase()}</span>
+                                ${translation.error ? `<span style="color: #fecaca; font-size: 0.75rem;">• ${translation.error}</span>` : ''}
+                            </div>
+                            <div class="status-right">
+                                ${translation.character_count ? `<span>${translation.character_count} chars</span>` : ''}
+                                ${translation.confidence_score ? `<span>${Math.round(translation.confidence_score * 100)}% confidence</span>` : ''}
+                                ${translation.status === 'success' ? `<button class="copy-result-btn" onclick="copyTranslation('${escapeHtml(translation.translated_text).replace(/'/g, "\\'")}')">Copy</button>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Add compact summary
+            const sourceFlag = getLanguageFlag(result.request_metadata.source_language);
+            const targetFlag = getLanguageFlag(result.request_metadata.target_language);
+            
+            html += `
+                <div class="translation-summary">
+                    <div class="summary-item">
+                        <div class="summary-label">Direction</div>
+                        <div class="summary-value">${sourceFlag} → ${targetFlag}</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Success Rate</div>
+                        <div class="summary-value">${result.summary.success_rate}%</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Characters</div>
+                        <div class="summary-value">${result.summary.total_characters_translated.toLocaleString()}</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Processed</div>
+                        <div class="summary-value">${new Date(result.request_metadata.processing_timestamp).toLocaleTimeString()}</div>
+                    </div>
+                </div>
+            `;
+
+            resultsContainer.innerHTML = html;
+            resultsSection.style.display = 'block';
+            
+            // Smooth scroll to results
+            setTimeout(() => {
+                resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 300);
+        }
+
+        function getLanguageFlag(langCode) {
+            const flags = {
+                'en': '🇺🇸', 'es': '🇪🇸', 'fr': '🇫🇷', 'de': '🇩🇪', 'it': '🇮🇹',
+                'pt': '🇵🇹', 'ru': '🇷🇺', 'ja': '🇯🇵', 'ko': '🇰🇷', 'zh': '🇨🇳',
+                'ar': '🇸🇦', 'hi': '🇮🇳'
+            };
+            return flags[langCode] || '🌍';
+        }
+
+        function updateStats(result, responseTime) {
+            const previousStats = { ...translationStats };
+            
+            translationStats.total += result.summary.successful + result.summary.failed;
+            translationStats.successful += result.summary.successful;
+            translationStats.characters += result.summary.total_characters_translated;
+            translationStats.totalTime += responseTime;
+
+            // Animate number changes
+            animateStatChange('totalTranslations', previousStats.total, translationStats.total);
+            animateStatChange('successRate', 
+                previousStats.total > 0 ? Math.round((previousStats.successful / previousStats.total) * 100) : 0,
+                translationStats.total > 0 ? Math.round((translationStats.successful / translationStats.total) * 100) : 0,
+                '%'
+            );
+            animateStatChange('charactersProcessed', previousStats.characters, translationStats.characters, '', true);
+            animateStatChange('avgResponseTime', 
+                previousStats.total > 0 ? Math.round(previousStats.totalTime / previousStats.total) : 0,
+                translationStats.total > 0 ? Math.round(translationStats.totalTime / translationStats.total) : 0,
+                'ms'
+            );
+
+            document.getElementById('statsSection').style.display = 'grid';
+        }
+
+        function animateStatChange(elementId, from, to, suffix = '', useLocaleString = false) {
+            const element = document.getElementById(elementId);
+            const duration = 1000;
+            const steps = 30;
+            const increment = (to - from) / steps;
+            let current = from;
+            let step = 0;
+
+            const timer = setInterval(() => {
+                step++;
+                current += increment;
+                
+                if (step >= steps) {
+                    current = to;
+                    clearInterval(timer);
+                }
+                
+                const displayValue = useLocaleString ? Math.round(current).toLocaleString() : Math.round(current);
+                element.textContent = displayValue + suffix;
+            }, duration / steps);
+        }
+
+        function showError(message) {
+            const errorSection = document.getElementById('errorSection');
+            errorSection.innerHTML = `<div class="error">${escapeHtml(message)}</div>`;
+            errorSection.style.display = 'block';
+        }
+
+        function hideError() {
+            document.getElementById('errorSection').style.display = 'none';
+        }
+
+        function hideResults() {
+            document.getElementById('resultSection').style.display = 'none';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Enhanced page initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-populate API URL from localStorage if available
+            const savedUrl = localStorage.getItem('fafalingo_api_url');
+            if (savedUrl) {
+                document.getElementById('apiUrl').value = savedUrl;
+            }
+
+            // Save API URL when changed
+            document.getElementById('apiUrl').addEventListener('change', function() {
+                localStorage.setItem('fafalingo_api_url', this.value);
+            });
+
+            // Set default languages
+            document.getElementById('sourceLanguage').value = 'en';
+            document.getElementById('targetLanguage').value = 'es';
+            
+            // Add smooth focus transitions
+            const inputs = document.querySelectorAll('input, textarea, select');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.style.transform = 'translateY(-2px)';
+                });
+                
+                input.addEventListener('blur', function() {
+                    this.style.transform = '';
+                });
+            });
+
+            // Add keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                // Ctrl/Cmd + Enter to translate
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('translationForm').dispatchEvent(new Event('submit'));
+                }
+                
+                // Ctrl/Cmd + Shift + S to swap languages
+                if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'S') {
+                    e.preventDefault();
+                    swapLanguages();
+                }
+            });
+
+            // Add enhanced loading animations
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideInRight {
+                    from {
+                        transform: translateX(100%);
+                        opacity: 0;
+                    }
+                    to {
+                        transform: translateX(0);
+                        opacity: 1;
+                    }
+                }
+                
+                @keyframes fadeOut {
+                    from {
+                        opacity: 1;
+                        transform: translateX(0);
+                    }
+                    to {
+                        opacity: 0;
+                        transform: translateX(100%);
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+
+            // Show welcome message
+            setTimeout(() => {
+                showNotification('Welcome to FafaLingo! Enter your API URL to get started.', 'info');
+            }, 1000);
+        });
+
+        // Add performance monitoring
+        let performanceMetrics = {
+            translations: [],
+            errors: [],
+            apiCalls: 0
+        };
+
+        // Enhanced error handling
+        window.addEventListener('error', function(e) {
+            performanceMetrics.errors.push({
+                message: e.message,
+                timestamp: new Date().toISOString(),
+                stack: e.error?.stack
+            });
+        });
+
+        // Add copy to clipboard functionality for results
+        function copyTranslation(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showNotification('Translation copied to clipboard!', 'success');
+            }).catch(() => {
+                showNotification('Failed to copy to clipboard', 'error');
+            });
+        }
+    </script>
+</body>
+</html>
