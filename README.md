@@ -36,7 +36,7 @@ The solution is fully automated, scalable, and designed to run under the AWS Fre
   ├── variables.tf       # Input variables with validation
   ├── terraform.tfvars   # Variable values for deployment
   ├── outputs.tf         # Output values & CLI commands
-  └── lambda_function.py # Python Lambda handler
+  └── index.py           # Python Lambda handler
 ```
 
 ---
